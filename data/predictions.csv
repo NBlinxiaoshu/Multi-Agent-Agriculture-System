@@ -1,0 +1,2 @@
+plot_id,year,season,chosen_crop,total_revenue,adjusted_price,prev_price,total_yield,soil_moisture,salinization,reasoning
+AR43,2025,spring,辣椒,0,0,16.0,400,0.075676222,0.368733087,高市场价值（16.0元/kg）与中度盐碱适应性强，需配套节水灌溉控制需水量。

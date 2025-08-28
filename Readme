@@ -1,0 +1,79 @@
+农业智能体决策系统
+
+本项目旨在模拟新疆温宿地区的农业种植决策行为，通过智能体在地块级别进行作物选择与收益预估，支持耕地复种与基于市场价格的动态调整，辅助形成基于数据的种植方案。
+
+文件结构说明
+
+core/
+  - agent_prompt.py   智能体提示词模块，支持危机模式的动态提示
+  - decision_logic.py 决策逻辑核心模块，定义目标函数与策略
+  - postprocess.py    决策后处理模块，处理LLM输出结果
+  - crop_scoring.py   作物评分模块，评估生态和粮食安全影响
+  - crop_update.py    作物优化模块，根据评分提供改进建议
+
+config/
+  - crop_prices.py    作物价格模块，包含历史价格与预测数据
+  - knowledge.py      农业知识库，定义作物特性与轮作规则
+
+llm/
+  - openai_caller.py  大模型调用接口，处理API请求
+
+utils/
+  - multithread.py    多线程处理工具
+  - normalize.py      数据标准化工具
+
+data/
+  - bigfarmer.csv     大农户地块数据
+  - predictions.csv   模型预测结果
+
+主要文件：
+- main_predict.py 主入口脚本，用于根据地块信息和市场价格执行种植方案预测
+- main_settle SM.py   模拟小农种植方案决策（Smallholder Model）
+- main_settle BF.py   模拟大农（规模农户）种植方案决策（Big Farmer Model）
+- main_settle Cp.py   模拟合作社模式下的种植方案决策（Cooperative Model）
+
+💡 功能说明
+
+1. 智能决策系统
+   - 基于地块特征（水分、盐碱）进行作物推荐
+   - 考虑市场价格和历史数据
+   - 支持危机模式模拟（如辣椒危机）
+
+2. 评分与优化
+   - 生态影响评分（地下水、盐碱化）
+   - 粮食安全评分
+   - 基于评分的作物优化建议
+
+3. 使用流程
+   ```bash
+   # 1. 运行预测（两步走）
+   # 第一步：生成初始预测结果
+   python main_predict.py
+   # 第二步：进行价格结算
+   python main_settle BF.py
+   
+   # 2. 运行评分
+   python core/crop_scoring.py
+   
+   # 3. 运行优化
+   python core/crop_update.py
+   ```
+
+4. 危机模式
+   在 main_predict.py 中设置：
+   - 正常模式：CRISIS_MODE = None
+   - 辣椒危机：CRISIS_MODE = "辣椒"
+
+模型说明
+本系统设计了三种主要农业智能体：
+小农（SM）：注重风险规避与自给自足，倾向选择历史经验作物；
+大农（BF）：追求收益最大化，注重地块潜力与市场行情；
+合作社（Cp）：综合考虑成员协同与平均效益，在合理收益基础上调和不同地块特征。
+各类智能体基于不同的目标函数执行种植模拟，并考虑地块属性（如前茬作物、水分含量、盐碱等级）与市场因素。
+
+注意事项
+- 确保安装了所有依赖：pip install -r requirements.txt
+- 数据文件需放在 data/ 目录下
+- 建议先小规模测试（设置 MAX_SAMPLE = 15）
+- 危机模式会影响决策倾向，请谨慎使用
+
